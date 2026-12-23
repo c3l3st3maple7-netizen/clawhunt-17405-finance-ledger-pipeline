@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0",
+  "task_id": "17405",
+  "generated_at": "2026-12-23T13:30:36Z",
+  "model_trial": {
+    "status": "completed",
+    "model": "claude-sonnet-4.5 (task-author agent; clean-room implementation from instruction.md)",
+    "run_at": "2026-12-23T13:30:36Z",
+    "duration_sec": 0.35,
+    "tokens_in": 1374,
+    "tokens_out": 2065,
+    "token_count_method": "estimated chars/4 from instruction.md+starter prompt and produced code",
+    "result": "passed",
+    "pytest": "33 passed in 0.13s",
+    "environment": "Python 3.12.16, SQLite, no network",
+    "notes": "Clean-room trial: an implementation was written in an isolated workdir (.trial-17405) from instruction.md + starter stub only, then graded by the full tests/test_outputs.py suite (33 passed, 0 failed). The trial was run by the same model family as the task author, not a third-party blind model; token counts are estimates."
+  },
+  "anti_cheat": {
+    "status": "passed",
+    "auditor": "maple-api",
+    "audited_at": "2026-12-23T13:30:36Z",
+    "checks": [
+      {"name": "hardcoded_answer_scan", "method": "grep fixture literals in reference solution; tests build fixtures inline", "result": "pass", "evidence": "literals tx-1, bank, erp, cash, revenue, 10000, 2026-12 absent from solution/app/ledger.py"},
+      {"name": "test_read_probe", "method": "AST import scan + string check on solution module", "result": "pass", "evidence": "imports = dataclasses, datetime, json, sqlite3, typing only; no 'tests'/'HARBOR_WORKDIR' reference; no open()/Path() reads"},
+      {"name": "network_access_monitor", "method": "autouse pytest fixture monkeypatches socket.socket and socket.create_connection to raise; AST scan for network modules", "result": "pass", "evidence": "all tests pass with sockets blocked; solution imports no socket/urllib/http/requests/httpx"},
+      {"name": "reference_solution_leak_check", "method": "starter stub inspected; empty-submission gate must fail", "result": "pass", "evidence": "starter/app/ledger.py is 192 bytes and only raises NotImplementedError; empty submission exits non-zero in scripts/run.sh step 2/7"}
+    ],
+    "notes": "Recorded before delivery; re-verified by scripts/validate_structure.py on every gate run."
+  }
+}

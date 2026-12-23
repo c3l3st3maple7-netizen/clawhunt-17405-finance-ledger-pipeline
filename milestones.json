@@ -1,0 +1,77 @@
+{
+  "task_id": "17405",
+  "title": "财务中台对账管道重构：幂等增量加载、复式借贷校验与迟到流水回放重建",
+  "estimate_hours": 18,
+  "milestones": [
+    {
+      "id": "M1",
+      "name": "环境与表结构骨架",
+      "depends_on": [],
+      "checkpoint": "task.yaml / instruction.md / validate_structure.py 通过",
+      "check": "python3 scripts/validate_structure.py",
+      "est_minutes": 90
+    },
+    {
+      "id": "M2",
+      "name": "幂等增量加载与去重",
+      "depends_on": ["M1"],
+      "checkpoint": "重复批次重放 accepted=0、duplicates=n，账目无变化；同批重复 external_id 与跨批重复 raw_id 均被去重",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'idempotent or duplicate' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M3",
+      "name": "复式借贷校验与拒绝表",
+      "depends_on": ["M2"],
+      "checkpoint": "UNBALANCED 拒收、零/负/布尔金额与未知币种拒收并落 rejects 表，字段缺失/坏方向/坏行/坏账户错误码正确",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'balance or reject' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M4",
+      "name": "迟到流水与期间汇总",
+      "depends_on": ["M3"],
+      "checkpoint": "迟到流水落入正确 UTC 期间、period_totals 更新、checkpoint 单调不回退、无序批次 late 计数正确",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'late or checkpoint' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M5",
+      "name": "重放重建与对账",
+      "depends_on": ["M4"],
+      "checkpoint": "rebuild 后 period_totals 与增量一致并可反映 journal 变动、reconcile 分币种借贷平衡并能检出差异、未知期间为空",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'rebuild or reconcile' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M6",
+      "name": "判分测试、变异、审计与文档",
+      "depends_on": ["M4", "M5"],
+      "checkpoint": "空提交失败、参考解通过、6/6 变异被杀、ruff/mypy 0、遥测与审计记录齐全",
+      "check": "sh scripts/run.sh",
+      "est_minutes": 150
+    }
+  ],
+  "edges": [
+    {"from": "M1", "to": "M2"},
+    {"from": "M2", "to": "M3"},
+    {"from": "M3", "to": "M4"},
+    {"from": "M4", "to": "M5"},
+    {"from": "M4", "to": "M6"},
+    {"from": "M5", "to": "M6"}
+  ],
+  "telemetry": {
+    "fields": [
+      "milestone_id",
+      "timestamp",
+      "started_at",
+      "finished_at",
+      "wait_ms",
+      "tokens_in",
+      "tokens_out",
+      "agent_turns"
+    ],
+    "log_path": "docs/run-telemetry.jsonl",
+    "note": "每个里程碑记录开始/结束时间戳、等待时长(wait_ms)与 token 用量；缺失任一字段检查点判失败。本仓库的 run_milestones.py 做确定性回放（无 LLM 调用），故 tokens_in/tokens_out/agent_turns 为 0；真实模型试做的 token 与耗时记录在 docs/audit_record.json 的 model_trial。"
+  }
+}

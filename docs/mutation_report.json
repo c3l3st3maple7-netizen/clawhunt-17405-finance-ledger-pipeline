@@ -1,0 +1,69 @@
+{
+  "task_id": "17405",
+  "generated_at": "2026-12-23T13:31:31Z",
+  "python": "3.12.16",
+  "mutants": 6,
+  "killed": 6,
+  "kill_rate": 1.0,
+  "results": [
+    {
+      "label": "duplicate_check_disabled",
+      "description": "_exists_external always returns False so replays are booked twice",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_duplicate_external_id_within_batch"
+      ]
+    },
+    {
+      "label": "unbalanced_accepted",
+      "description": "entries where only one side is zero/mismatched are accepted as balanced",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_debit_only_entry_rejected_as_unbalanced",
+        "tests/test_outputs.py::test_rejected_record_can_be_corrected_and_accepted",
+        "tests/test_outputs.py::test_unbalanced_rejected"
+      ]
+    },
+    {
+      "label": "late_not_flagged",
+      "description": "records below the checkpoint watermark are never counted as late",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_late_arrival_into_earlier_period_and_checkpoint",
+        "tests/test_outputs.py::test_period_boundary_utc",
+        "tests/test_outputs.py::test_unordered_batch_late_counts_and_monotonic_checkpoint"
+      ]
+    },
+    {
+      "label": "checkpoint_overwrite",
+      "description": "checkpoint is overwritten with event_time and can move backwards",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_late_arrival_into_earlier_period_and_checkpoint",
+        "tests/test_outputs.py::test_unordered_batch_late_counts_and_monotonic_checkpoint"
+      ]
+    },
+    {
+      "label": "currency_check_disabled",
+      "description": "unknown currencies are no longer rejected",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_zero_negative_and_bad_currency_rejected"
+      ]
+    },
+    {
+      "label": "reconcile_always_balanced",
+      "description": "reconcile reports balanced=True even when debit != credit",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_reconcile_detects_difference"
+      ]
+    }
+  ]
+}
